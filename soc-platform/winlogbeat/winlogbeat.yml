@@ -1,0 +1,52 @@
+###################### Winlogbeat Configuration — SOC Platform ################
+# Deploy on: Domain Controllers, member servers, critical workstations.
+
+winlogbeat.event_logs:
+  - name: Security
+    ignore_older: 72h
+    processors:
+      - script:
+          lang: javascript
+          id: security_tag
+          source: >
+            function process(event) { event.Put("event.module", "windows_security"); }
+
+  - name: System
+    ignore_older: 72h
+    processors:
+      - script:
+          lang: javascript
+          id: system_tag
+          source: >
+            function process(event) { event.Put("event.module", "windows_system"); }
+
+  - name: Microsoft-Windows-Sysmon/Operational
+    ignore_older: 72h
+    processors:
+      - script:
+          lang: javascript
+          id: sysmon_tag
+          source: >
+            function process(event) { event.Put("event.module", "sysmon"); }
+
+  - name: Windows PowerShell
+    ignore_older: 72h
+  - name: Microsoft-Windows-PowerShell/Operational
+    ignore_older: 72h
+
+# Common high-value auth event IDs (for reference — full events are still
+# shipped; filtering/thresholding happens downstream):
+#   4624 successful logon | 4625 failed logon | 4648 explicit credential logon
+#   4672 special privileges assigned | 4720 account created | 4732 group membership change
+
+output.logstash:
+  hosts: ["logstash.soc.local:5044"]
+  ssl.enabled: true
+  ssl.certificate_authorities: ["C:\\ProgramData\\winlogbeat\\certs\\ca.crt"]
+
+logging.level: info
+logging.to_files: true
+logging.files:
+  path: C:\ProgramData\winlogbeat\logs
+  name: winlogbeat
+  keepfiles: 7

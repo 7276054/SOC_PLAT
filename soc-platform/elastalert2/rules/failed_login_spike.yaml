@@ -1,0 +1,44 @@
+name: "Failed login spike (per host)"
+type: frequency
+index: logs-*-soc
+
+num_events: 10
+timeframe:
+  minutes: 5
+
+filter:
+  - query:
+      query_string:
+        query: 'event.action:"logon-failed"'
+
+# query_key groups matches so the threshold applies per-host, not globally —
+# this is ElastAlert2's equivalent of a correlation key for simple
+# frequency rules.
+query_key: host.name
+
+# realert = cooldown: suppress repeat alerts for the same host.name for 30m
+realert:
+  minutes: 30
+
+# exclude known-noisy/allowlisted hosts and service accounts at the query
+# level as a first-pass filter (defense in depth alongside the correlation
+# engine's allowlist.yaml logic)
+blacklist:
+  field: user.name
+  blacklist_file: "../correlation-engine/config.yaml#allowlist.service_accounts"
+
+alert:
+  - "post"
+post_url: "${SOC_ALERT_WEBHOOK_URL}"
+post_all_values: true
+
+alert_subject: "Failed login spike on {0}"
+alert_subject_args:
+  - host.name
+
+alert_text: >
+  10+ failed logins on {0} in the last 5 minutes. Review in the SOC triage
+  queue. This is a frequency-only detection; for full correlation with
+  subsequent successful logins see rule R-001 in the correlation engine.
+alert_text_args:
+  - host.name

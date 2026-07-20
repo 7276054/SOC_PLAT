@@ -1,0 +1,43 @@
+{
+  "index_patterns": ["alerts-soc"],
+  "priority": 200,
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 1
+    },
+    "mappings": {
+      "properties": {
+        "alert": {
+          "properties": {
+            "fingerprint": { "type": "keyword" },
+            "rule_id": { "type": "keyword" },
+            "rule_name": { "type": "keyword" },
+            "status": { "type": "keyword" },
+            "severity_score": { "type": "long" },
+            "severity_label": { "type": "keyword" },
+            "confidence": { "type": "keyword" },
+            "queue": { "type": "keyword" },
+            "mitre_technique": { "type": "keyword" },
+            "correlation_key": { "type": "keyword" },
+            "event_count": { "type": "long" },
+            "first_seen": { "type": "date" },
+            "last_seen": { "type": "date" },
+            "notification_last_sent_at": { "type": "date" },
+            "notification_count": { "type": "long" },
+            "correlated_event_ids": { "type": "keyword" },
+            "analyst_feedback": { "type": "keyword" },
+            "entity": {
+              "properties": {
+                "source_ip": { "type": "ip" },
+                "user_name": { "type": "keyword" },
+                "host_name": { "type": "keyword" }
+              }
+            }
+          }
+        },
+        "@timestamp": { "type": "date" }
+      }
+    }
+  }
+}

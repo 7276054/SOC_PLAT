@@ -1,0 +1,10 @@
+# Logstash multi-pipeline definition — SOC Platform
+# Each source type gets its own ingest pipeline for isolation/backpressure,
+# then hands off to a shared enrichment + ECS-normalization + output pipeline
+# via the `pipeline` input/output plugin (in-memory, no extra broker needed).
+
+- pipeline.id: soc-main
+  path.config: "/etc/logstash/conf.d/*.conf"
+  pipeline.workers: 4
+  queue.type: persisted
+  queue.max_bytes: 4gb

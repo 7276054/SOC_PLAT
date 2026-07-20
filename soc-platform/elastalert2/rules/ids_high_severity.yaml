@@ -1,0 +1,37 @@
+name: "High-severity IDS/IPS alert (Suricata/Snort)"
+type: frequency
+index: logs-ids-soc
+
+num_events: 1
+timeframe:
+  minutes: 1
+
+filter:
+  - query:
+      query_string:
+        query: 'event.kind:"alert" AND event.severity:>=80'
+
+query_key: [source.ip, rule.id]
+
+realert:
+  minutes: 15
+
+alert:
+  - "post"
+post_url: "${SOC_ALERT_WEBHOOK_URL}"
+post_all_values: true
+
+alert_subject: "High-severity IDS alert: {0} from {1}"
+alert_subject_args:
+  - rule.name
+  - source.ip
+
+alert_text: >
+  Suricata/Snort signature "{0}" (severity {1}) triggered from {2} targeting
+  {3}. Single-event threshold rule — high-confidence signatures don't need
+  the frequency gating applied to lower-confidence detections.
+alert_text_args:
+  - rule.name
+  - event.severity
+  - source.ip
+  - destination.ip

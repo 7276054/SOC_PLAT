@@ -1,0 +1,34 @@
+{
+  "description": "Alternative to the Logstash geoip filter — use this if you prefer to do GeoIP enrichment at the Elasticsearch ingest-node level instead (e.g. when writing directly from Beats without Logstash for a given source).",
+  "processors": [
+    {
+      "geoip": {
+        "field": "source.ip",
+        "target_field": "source.geo",
+        "ignore_missing": true
+      }
+    },
+    {
+      "set": {
+        "field": "ecs.version",
+        "value": "8.11.0"
+      }
+    },
+    {
+      "fingerprint": {
+        "fields": ["@timestamp", "host.name", "event.action", "message"],
+        "target_field": "event.id",
+        "method": "SHA-256",
+        "ignore_missing": true
+      }
+    }
+  ],
+  "on_failure": [
+    {
+      "set": {
+        "field": "error.message",
+        "value": "{{ _ingest.on_failure_message }}"
+      }
+    }
+  ]
+}

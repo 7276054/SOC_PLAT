@@ -1,0 +1,38 @@
+# Rule: possible brute-force followed by successful login from a new source
+rule_id: "R-001-brute-force-then-success"
+name: "Possible brute force + anomalous successful login"
+description: >
+  Groups repeated authentication failures for the same user, and if a
+  successful login for that same user follows from a source IP not seen
+  in that user's recent successful-login history, escalates to a single
+  correlated incident rather than one alert per failed attempt.
+
+data_source:
+  index_pattern: "logs-*-soc"
+  event_category: "authentication"
+
+correlation_key_fields: ["user.name"]     # groups events across source IPs
+window_minutes: 15
+lookback_minutes: 60                       # dedup lookback (overrides engine default)
+cooldown_minutes: 30
+
+threshold:
+  failed_logon_count_min: 5                # 5+ failed logins in the window
+  require_success_after_failures: true      # only fire once a success follows
+
+new_location_check:
+  enabled: true
+  baseline_lookback_days: 30                # "new" = not seen for this user in 30d
+
+mitre:
+  technique_id: "T1110"
+  technique_name: "Brute Force"
+  base_confidence: "high"
+
+severity_inputs:
+  asset_criticality_source: "host.name"     # looked up against config.yaml asset scores
+  user_privilege_source: "user.name"        # looked up against a privileged-users list
+
+exclude_if:
+  - "source.ip in allowlist.ips"
+  - "user.name in allowlist.service_accounts"

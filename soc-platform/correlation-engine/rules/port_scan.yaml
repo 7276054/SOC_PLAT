@@ -1,0 +1,34 @@
+rule_id: "R-003-port-scan"
+name: "Port scan against internal host"
+description: >
+  A single external (or unexpected internal) source touching many distinct
+  destination ports on one host in a short window — grouped into one
+  incident per (source.ip, destination.host) pair instead of one alert per
+  connection attempt.
+
+data_source:
+  index_pattern: "logs-*-soc"
+  event_category: "network"
+
+correlation_key_fields: ["source.ip", "destination.ip"]
+window_minutes: 5
+lookback_minutes: 30
+cooldown_minutes: 20
+
+threshold:
+  distinct_destination_ports_min: 15   # 15+ distinct ports in the window
+
+mitre:
+  technique_id: "T1046"
+  technique_name: "Network Service Discovery"
+  base_confidence: "medium"
+
+severity_inputs:
+  asset_criticality_source: "destination.ip"   # via asset inventory lookup
+  user_privilege_source: null
+
+exclude_if:
+  - "source.ip in allowlist.ips"
+  - "source.ip has tag internal_source_ip and destination.ip has tag internal_destination_ip"
+    # internal-to-internal scans still page, but at lower default confidence;
+    # tune via analyst feedback per docs/tuning-and-fp-reduction.md

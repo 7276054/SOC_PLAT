@@ -1,0 +1,31 @@
+rule_id: "R-002-impossible-travel"
+name: "Impossible travel / geo-velocity anomaly"
+description: >
+  Two successful logins for the same user from geolocations that could not
+  plausibly be reached in the elapsed time between them.
+
+data_source:
+  index_pattern: "logs-*-soc"
+  event_category: "authentication"
+
+correlation_key_fields: ["user.name"]
+window_minutes: 240
+lookback_minutes: 240
+cooldown_minutes: 60
+
+threshold:
+  min_distance_km: 500
+  max_plausible_speed_kmh: 900     # ~commercial flight speed; flag anything faster
+
+mitre:
+  technique_id: "T1078"
+  technique_name: "Valid Accounts"
+  base_confidence: "medium"
+
+severity_inputs:
+  asset_criticality_source: "host.name"
+  user_privilege_source: "user.name"
+
+exclude_if:
+  - "user.name in allowlist.service_accounts"
+  - "source.geo.country_name is null"   # can't compute distance without geo

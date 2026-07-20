@@ -1,0 +1,25 @@
+# ElastAlert2 top-level config — used for straightforward frequency/spike
+# rules that don't need the cross-event field aggregation the custom
+# correlation engine provides (see correlation-engine/ for brute-force,
+# impossible-travel, and port-scan logic).
+
+rules_folder: rules/
+run_every:
+  seconds: 30
+buffer_time:
+  minutes: 15
+
+es_host: es.soc.local
+es_port: 9200
+use_ssl: true
+es_username: "${ES_ELASTALERT_USER}"
+es_password: "${ES_ELASTALERT_PASSWORD}"
+
+writeback_index: elastalert-status-soc
+writeback_alias: elastalert-alerts-soc
+
+# Realert / dedup: ElastAlert2's built-in per-rule realert window acts as
+# the cooldown/throttle for these simpler rules (mirrors the correlation
+# engine's fingerprint-cooldown behavior, scoped per rule+query_key).
+alert_time_limit:
+  days: 2

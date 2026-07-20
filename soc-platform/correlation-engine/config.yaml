@@ -1,0 +1,60 @@
+# correlation-engine/config.yaml
+# Global settings for the correlation/dedup/scoring engine.
+
+elasticsearch:
+  hosts: ["https://es.soc.local:9200"]
+  username: "${ES_CORRELATOR_USER}"
+  password: "${ES_CORRELATOR_PASSWORD}"
+  logs_index_pattern: "logs-*-soc"
+  alerts_index: "alerts-soc"
+
+engine:
+  poll_interval_seconds: 30      # how often to re-run rule queries
+  default_lookback_minutes: 60   # dedup lookback window if a rule doesn't override
+  default_cooldown_minutes: 30   # min gap between repeat notifications for same fingerprint
+  max_correlated_event_ids_stored: 200   # cap per alert doc to bound size
+
+# Known-good sources that should never trigger alerts, or should have their
+# thresholds relaxed. Checked before any alert is created.
+allowlist:
+  ips:
+    - "10.10.0.5"      # patch management server
+    - "10.10.0.6"      # vulnerability scanner
+  service_accounts:
+    - "svc_backup"
+    - "svc_monitoring"
+    - "svc_cicd"
+  scheduled_job_windows:      # (host, user, hour-range) triples treated as expected noise
+    - host: "backup-host-01"
+      user: "svc_backup"
+      hours: "01:00-03:00"
+
+severity_scoring:
+  # Weighted 0-100 scoring combining asset criticality, user privilege, and
+  # MITRE technique confidence. Alerts below `low_confidence_threshold` are
+  # routed to the review queue instead of the main triage queue.
+  weights:
+    asset_criticality: 0.4
+    user_privilege: 0.3
+    mitre_confidence: 0.3
+  asset_criticality_scores:      # by host.name tag or asset-inventory lookup
+    domain_controller: 100
+    database_server: 90
+    web_server: 60
+    workstation: 30
+    default: 40
+  user_privilege_scores:
+    domain_admin: 100
+    local_admin: 70
+    service_account: 20
+    standard_user: 30
+  main_queue_threshold: 65        # score >= this -> main triage queue
+  low_confidence_threshold: 35    # score < this -> discard as noise (still logged)
+                                    # between the two -> "review/low-priority" queue
+
+notifications:
+  webhook_url: "${SOC_ALERT_WEBHOOK_URL}"   # Slack/Teams incoming webhook
+  email:
+    smtp_host: "smtp.soc.local"
+    to: ["soc-triage@example.com"]
+  only_notify_queues: ["main"]     # review-queue alerts are visible in Kibana but don't page

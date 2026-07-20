@@ -1,0 +1,103 @@
+###################### Filebeat Configuration — SOC Platform ##################
+# Deploy on: Linux hosts, firewalls (via syslog forwarder), IDS/IPS sensors,
+# EDR log-export hosts, web/application servers.
+
+filebeat.inputs:
+
+  # ---- Linux syslog / auth ----
+  - type: filestream
+    id: linux-syslog
+    enabled: true
+    paths:
+      - /var/log/syslog
+      - /var/log/auth.log
+      - /var/log/messages
+    tags: ["syslog", "linux"]
+    fields:
+      event.module: "linux_syslog"
+    fields_under_root: false
+
+  # ---- Firewall logs (syslog-forwarded, e.g. pfSense/Cisco ASA/Palo Alto) ----
+  - type: syslog
+    id: firewall-syslog
+    enabled: true
+    protocol.udp:
+      host: "0.0.0.0:5514"
+    tags: ["firewall"]
+    fields:
+      event.module: "firewall"
+    fields_under_root: false
+
+  # ---- Suricata/Snort IDS/IPS (EVE JSON log) ----
+  - type: filestream
+    id: suricata-eve
+    enabled: true
+    paths:
+      - /var/log/suricata/eve.json
+    parsers:
+      - ndjson:
+          target: ""
+          add_error_key: true
+    tags: ["ids", "suricata"]
+    fields:
+      event.module: "suricata"
+    fields_under_root: false
+
+  # ---- EDR agent log export (vendor-agnostic JSON export directory) ----
+  - type: filestream
+    id: edr-export
+    enabled: true
+    paths:
+      - /var/log/edr/*.json
+    parsers:
+      - ndjson:
+          target: ""
+          add_error_key: true
+    tags: ["edr"]
+    fields:
+      event.module: "edr"
+    fields_under_root: false
+
+  # ---- Web / application server logs (nginx/Apache/app JSON logs) ----
+  - type: filestream
+    id: webserver-access
+    enabled: true
+    paths:
+      - /var/log/nginx/access.log
+      - /var/log/apache2/access.log
+    tags: ["webserver", "access"]
+    fields:
+      event.module: "webserver"
+    fields_under_root: false
+
+  - type: filestream
+    id: app-json-logs
+    enabled: true
+    paths:
+      - /var/log/app/*.json
+    parsers:
+      - ndjson:
+          target: ""
+          add_error_key: true
+    tags: ["application"]
+    fields:
+      event.module: "application"
+    fields_under_root: false
+
+# ---- Disable direct ES output; ship to Logstash for parsing/enrichment ----
+output.logstash:
+  hosts: ["logstash.soc.local:5044"]
+  loadbalance: true
+  ssl.enabled: true
+  ssl.certificate_authorities: ["/etc/filebeat/certs/ca.crt"]
+
+# Optional local buffering / at-least-once delivery safety net
+queue.disk:
+  max_size: 2GB
+
+logging.level: info
+logging.to_files: true
+logging.files:
+  path: /var/log/filebeat
+  name: filebeat
+  keepfiles: 7
