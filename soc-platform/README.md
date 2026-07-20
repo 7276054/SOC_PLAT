@@ -124,7 +124,6 @@ a1b2c3d4e5f6   docker.elastic.co/elasticsearch/elasticsearch  Up 2 minutes   0.0
 f6e5d4c3b2a1   docker.elastic.co/kibana/kibana                 Up 1 minute    0.0.0.0:5601->5601/tcp   kibana
 ```
 
-![Docker Desktop showing both containers running](docs/screenshots/01-docker-ps.png)
 
 ### 3. Verify Elasticsearch is reachable
 
@@ -143,7 +142,6 @@ Expected output:
 }
 ```
 
-![curl response from Elasticsearch](docs/screenshots/02-es-health.png)
 
 If this times out or refuses to connect, see [Troubleshooting](#troubleshooting) before continuing.
 
@@ -228,7 +226,6 @@ Expected console output once it's polling:
 2026-07-20 10:14:32 INFO [correlator] Rule R-001-brute-force-then-success: created alert for {"user.name": "jsmith"} (severity=78, queue=main, events=6)
 ```
 
-![Correlation engine running and logging a created alert](docs/screenshots/03-correlator-running.png)
 
 Leave this running in its own terminal window. For anything beyond local testing, run it via Task Scheduler or wrap it as a Windows service with NSSM (https://nssm.cc/).
 
@@ -255,7 +252,6 @@ Then open **http://localhost:5601** → **Dashboards** in the Kibana UI. You sho
 - `SOC - Incident Detail`
 - `SOC - Metrics`
 
-![Kibana Alert Triage Queue dashboard](docs/screenshots/04-kibana-triage-queue.png)
 
 ## Setup — production deployment
 
