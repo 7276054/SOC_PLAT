@@ -272,16 +272,6 @@ Point `elasticsearch.hosts` in `correlation-engine/config.yaml`, the Logstash ou
    curl "http://localhost:9200/alerts-soc/_doc/<fingerprint>?pretty"
    ```
 
-## Screenshots
-
-This README references screenshots under [`docs/screenshots/`](docs/screenshots/) that aren't included in this repo yet — add your own as you complete each setup step, using these filenames so the links above resolve:
-
-| File | What to capture |
-|---|---|
-| `01-docker-ps.png` | `docker ps` showing `es` and `kibana` both `Up` |
-| `02-es-health.png` | `curl http://localhost:9200` JSON response |
-| `03-correlator-running.png` | `correlator.py` terminal output after it creates an alert |
-| `04-kibana-triage-queue.png` | The Kibana Alert Triage Queue dashboard in a browser |
 
 ## Tuning and false-positive reduction
 
